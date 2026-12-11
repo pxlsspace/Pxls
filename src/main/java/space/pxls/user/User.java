@@ -875,6 +875,7 @@ public class User {
         List<DBFaction> factions = App.getDatabase().getFactionsForUID(getId());
         List<ProfileFaction> profileFactions = new ArrayList<>();
         for (DBFaction dbFaction : factions) {
+            boolean isOwner = id == dbFaction.owner;
             String ownerName = App.getDatabase().getUserByID(dbFaction.owner).get().username;
             var optionalFaction = FactionManager.getInstance().getByID(dbFaction.id);
             if (optionalFaction.isEmpty()) {
@@ -891,8 +892,8 @@ public class User {
                     ownerName,
                     dbFaction.canvasCode,
                     dbFaction.created.getTime(),
-                    members,
-                    bans
+                    members.stream().map(m -> isOwner ? m : null).toList(),
+                    bans.stream().map(b -> isOwner ? b : null).toList()
             ));
         }
         return new UserProfile(
